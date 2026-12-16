@@ -43,8 +43,13 @@ jobs:
         context: .
         file: Dockerfile
         push: false
+        load: ${{ github.event_name == 'pull_request' }}
+        tags: indicators-validation:ci
         cache-from: ${{ steps.cache.outputs.from }}
         cache-to: ${{ steps.cache.outputs.to }}
+    - name: Validate the built image
+      if: github.event_name == 'pull_request'
+      run: bash .github/scripts/validate-runtime.sh indicators-validation:ci
 'on':
   pull_request: null
   push:
